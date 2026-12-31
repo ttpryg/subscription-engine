@@ -1,6 +1,6 @@
 {
     "name": "ttpryg/subscription-engine",
-    "description": "Framework-agnostic PHP 8.1+ Subscription, Recurring Billing, and Plan Management Engine",
+    "description": "Framework-agnostic PHP 8.2+ Subscription, Recurring Billing, and Plan Management Engine",
     "type": "library",
     "license": "MIT",
     "authors": [
@@ -11,7 +11,7 @@
         }
     ],
     "require": {
-        "php": "^8.1",
+        "php": "^8.2",
         "ext-pdo": "*",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0"
