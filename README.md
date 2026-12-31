@@ -1,10 +1,10 @@
 # Subscription Engine (`ttpryg/subscription-engine`)
 
 [![Tests](https://github.com/ttpryg/subscription-engine/actions/workflows/tests.yml/badge.svg)](https://github.com/ttpryg/subscription-engine/actions)
-[![PHP Version](https://img.shields.io/badge/PHP-8.1%2B-blue.svg)](https://www.php.net/)
+[![PHP Version](https://img.shields.io/badge/PHP-8.2%2B-blue.svg)](https://www.php.net/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-Framework-agnostic PHP 8.1+ Subscription, Recurring Billing, and Plan Management Engine built with Clean Architecture, Domain-Driven Design (DDD), and PSR-14 Event-Driven principles.
+Framework-agnostic PHP 8.2+ Subscription, Recurring Billing, and Plan Management Engine built with Clean Architecture, Domain-Driven Design (DDD), and PSR-14 Event-Driven principles.
 
 ---
 
@@ -52,7 +52,7 @@ composer require ttpryg/subscription-engine
 ```
 
 ### Requirements
-- PHP 8.1 or higher
+- PHP 8.2 or higher
 - PDO Extension (`ext-pdo`) with a MySQL/MariaDB or SQLite driver
 
 ### Supported Databases
@@ -386,7 +386,7 @@ composer fix
 
 ### Development with Docker
 
-If you don't want to install PHP locally, a PHP 8.1 CLI development container is
+If you don't want to install PHP locally, a PHP 8.2 CLI development container is
 provided (no web server — this is a library, not an application):
 
 ```bash
