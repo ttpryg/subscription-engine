@@ -29,6 +29,7 @@ use Ttpryg\SubscriptionEngine\Domain\Repository\InvoiceRepositoryInterface;
 use Ttpryg\SubscriptionEngine\Domain\Repository\PlanRepositoryInterface;
 use Ttpryg\SubscriptionEngine\Domain\Repository\SubscriptionRepositoryInterface;
 use Ttpryg\SubscriptionEngine\Domain\Service\ProrationCalculator;
+use Ttpryg\SubscriptionEngine\Domain\ValueObject\Ulid;
 
 /**
  * Thin application facade over the subscription use cases.
@@ -80,7 +81,7 @@ class SubscriptionService
         $this->clock = $clock ?? new SystemClock;
         $this->idGenerator = $idGenerator !== null
             ? Closure::fromCallable($idGenerator)
-            : Closure::fromCallable(new Uuid4Generator);
+            : Closure::fromCallable(fn (): string => Ulid::generate('inv_'));
         $this->transactionManager = $transactionManager !== null
             ? Closure::fromCallable($transactionManager)
             : ($pdo instanceof \PDO

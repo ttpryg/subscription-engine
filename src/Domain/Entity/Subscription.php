@@ -11,6 +11,8 @@ use Ttpryg\SubscriptionEngine\Domain\ValueObject\BillingPeriod;
 
 class Subscription
 {
+    public const DEFAULT_ID_PREFIX = 'sub_';
+
     public readonly DateTimeImmutable $createdAt;
 
     public DateTimeImmutable $updatedAt;

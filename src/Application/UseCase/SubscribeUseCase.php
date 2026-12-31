@@ -17,6 +17,7 @@ use Ttpryg\SubscriptionEngine\Domain\Exception\PlanNotFoundException;
 use Ttpryg\SubscriptionEngine\Domain\Repository\PlanRepositoryInterface;
 use Ttpryg\SubscriptionEngine\Domain\Repository\SubscriptionRepositoryInterface;
 use Ttpryg\SubscriptionEngine\Domain\ValueObject\BillingPeriod;
+use Ttpryg\SubscriptionEngine\Domain\ValueObject\Ulid;
 
 final class SubscribeUseCase
 {
@@ -57,8 +58,9 @@ final class SubscribeUseCase
             ? BillingPeriod::trial($now, $plan->trialDays)
             : BillingPeriod::starting($now, $plan->interval, $plan->intervalCount);
 
+        $subscriptionId = $request->id ?? Ulid::generate(Subscription::DEFAULT_ID_PREFIX);
         $subscription = new Subscription(
-            id: $request->id,
+            id: $subscriptionId,
             userId: $request->userId,
             planId: $plan->id,
             status: $onTrial ? SubscriptionStatus::TRIALING : SubscriptionStatus::ACTIVE,

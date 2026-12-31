@@ -10,6 +10,8 @@ use Ttpryg\SubscriptionEngine\Domain\Enum\BillingInterval;
 
 class Plan
 {
+    public const DEFAULT_ID_PREFIX = 'pln_';
+
     public readonly DateTimeImmutable $createdAt;
 
     public DateTimeImmutable $updatedAt;
