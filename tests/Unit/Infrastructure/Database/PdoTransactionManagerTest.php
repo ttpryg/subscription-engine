@@ -45,7 +45,7 @@ class PdoTransactionManagerTest extends TestCase
         $manager = new PdoTransactionManager($pdo);
 
         try {
-            $manager->execute(function () use ($pdo): void {
+            $manager->execute(function () use ($pdo): never {
                 $pdo->prepare('INSERT INTO test_items (id, value) VALUES (:id, :value)')
                     ->execute(['id' => 'item_1', 'value' => 'hello']);
 

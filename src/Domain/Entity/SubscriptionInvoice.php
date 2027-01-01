@@ -10,6 +10,8 @@ use Ttpryg\SubscriptionEngine\Domain\Enum\InvoiceStatus;
 
 class SubscriptionInvoice
 {
+    public const DEFAULT_ID_PREFIX = 'inv_';
+
     public readonly DateTimeImmutable $createdAt;
 
     public function __construct(

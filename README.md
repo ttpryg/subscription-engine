@@ -16,6 +16,7 @@ Framework-agnostic PHP 8.2+ Subscription, Recurring Billing, and Plan Management
 - **Atomic Concurrency & DB Safety**: Atomic upserts on MySQL/MariaDB and SQLite, safe idempotent webhook payment processing, and optional database transaction manager.
 - **Time-Travel Testability**: Full PSR-20 `Psr\Clock\ClockInterface` support with `FixedClock` and `SystemClock` for reliable unit tests and time simulations.
 - **Leap Year & Month Clamping**: Month and year calendar math automatically clamps to the end of the month (e.g., Jan 31 + 1 month = Feb 28/29) without overflowing.
+- **ULID Identifiers**: All IDs (plans, subscriptions, invoices) are generated as ULIDs with configurable prefixes (`pln_`, `sub_`, `inv_`) for lexicographically sortable, collision‑resistant identifiers.
 
 ---
 
@@ -196,8 +197,8 @@ use Ttpryg\SubscriptionEngine\Application\DTO\CreatePlanRequest;
 use Ttpryg\SubscriptionEngine\Domain\Enum\BillingInterval;
 
 // Create a Monthly Pro Plan with 7 days trial
+// The id is optional; if omitted, a ULID with prefix 'pln_' is generated automatically.
 $plan = $planService->createPlan(new CreatePlanRequest(
-    id: 'plan_pro_monthly',
     name: 'Pro Monthly',
     price: 150000.0, // 150,000 IDR
     interval: BillingInterval::MONTH,
@@ -221,15 +222,14 @@ $planService->deactivatePlan('plan_pro_monthly');
 use Ttpryg\SubscriptionEngine\Application\DTO\SubscribeRequest;
 
 // User starts on a 7-day trial (status: TRIALING)
+// The id is optional; if omitted, a ULID with prefix 'sub_' is generated automatically.
 $sub = $subscriptionService->subscribe(new SubscribeRequest(
-    id: 'sub_' . bin2hex(random_bytes(8)),
     userId: 'user_123',
     planId: 'plan_pro_monthly'
 ));
 
 // Start directly without trial (status: ACTIVE, issues initial invoice)
 $sub = $subscriptionService->subscribe(new SubscribeRequest(
-    id: 'sub_' . bin2hex(random_bytes(8)),
     userId: 'user_123',
     planId: 'plan_pro_monthly',
     skipTrial: true

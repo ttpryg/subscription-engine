@@ -90,7 +90,7 @@ class SubscriptionServiceTest extends TestCase
 
     public function test_subscribe_with_trial(): void
     {
-        $sub = $this->service->subscribe(new SubscribeRequest(id: 'sub_1', userId: 'user_1', planId: 'plan_monthly'));
+        $sub = $this->service->subscribe(new SubscribeRequest(userId: 'user_1', planId: 'plan_monthly', id: 'sub_1'));
 
         $this->assertSame(SubscriptionStatus::TRIALING, $sub->status);
         $this->assertEquals(new DateTimeImmutable('2026-01-15 00:00:00'), $sub->trialEndsAt);
@@ -103,7 +103,7 @@ class SubscriptionServiceTest extends TestCase
 
     public function test_subscribe_skipping_trial_issues_invoice(): void
     {
-        $sub = $this->service->subscribe(new SubscribeRequest(id: 'sub_1', userId: 'user_1', planId: 'plan_monthly', skipTrial: true));
+        $sub = $this->service->subscribe(new SubscribeRequest(userId: 'user_1', planId: 'plan_monthly', skipTrial: true, id: 'sub_1'));
 
         $this->assertSame(SubscriptionStatus::ACTIVE, $sub->status);
         $this->assertNull($sub->trialEndsAt);
@@ -121,12 +121,12 @@ class SubscriptionServiceTest extends TestCase
         $plan?->deactivate();
 
         $this->expectException(DomainException::class);
-        $this->service->subscribe(new SubscribeRequest(id: 'sub_1', userId: 'user_1', planId: 'plan_monthly'));
+        $this->service->subscribe(new SubscribeRequest(userId: 'user_1', planId: 'plan_monthly', id: 'sub_1'));
     }
 
     public function test_has_access(): void
     {
-        $this->service->subscribe(new SubscribeRequest(id: 'sub_1', userId: 'user_1', planId: 'plan_pro'));
+        $this->service->subscribe(new SubscribeRequest(userId: 'user_1', planId: 'plan_pro', id: 'sub_1'));
         $this->assertTrue($this->service->hasAccess('user_1'));
         $this->assertTrue($this->service->hasAccess('user_1', 'plan_pro'));
         $this->assertFalse($this->service->hasAccess('user_1', 'plan_monthly'));
@@ -135,7 +135,7 @@ class SubscriptionServiceTest extends TestCase
 
     public function test_record_payment_and_idempotency(): void
     {
-        $this->service->subscribe(new SubscribeRequest(id: 'sub_1', userId: 'user_1', planId: 'plan_pro'));
+        $this->service->subscribe(new SubscribeRequest(userId: 'user_1', planId: 'plan_pro', id: 'sub_1'));
         $invoices = $this->service->getInvoices('sub_1');
         $this->assertCount(1, $invoices);
         $invoice = $invoices[0];
@@ -158,7 +158,7 @@ class SubscriptionServiceTest extends TestCase
 
     public function test_payment_reactivates_past_due_subscription(): void
     {
-        $sub = $this->service->subscribe(new SubscribeRequest(id: 'sub_1', userId: 'user_1', planId: 'plan_pro'));
+        $sub = $this->service->subscribe(new SubscribeRequest(userId: 'user_1', planId: 'plan_pro', id: 'sub_1'));
         $invoice = $this->service->getInvoices('sub_1')[0];
 
         $sub->markPastDue($this->clock->now());
@@ -171,7 +171,7 @@ class SubscriptionServiceTest extends TestCase
 
     public function test_record_payment_failure(): void
     {
-        $this->service->subscribe(new SubscribeRequest(id: 'sub_1', userId: 'user_1', planId: 'plan_pro'));
+        $this->service->subscribe(new SubscribeRequest(userId: 'user_1', planId: 'plan_pro', id: 'sub_1'));
         $invoice = $this->service->getInvoices('sub_1')[0];
 
         $this->service->recordPaymentFailure(new RecordPaymentFailureRequest(invoiceId: $invoice->id, reason: 'insufficient_funds'));
@@ -183,7 +183,7 @@ class SubscriptionServiceTest extends TestCase
 
     public function test_change_plan_scheduled(): void
     {
-        $this->service->subscribe(new SubscribeRequest(id: 'sub_1', userId: 'user_1', planId: 'plan_monthly', skipTrial: true));
+        $this->service->subscribe(new SubscribeRequest(userId: 'user_1', planId: 'plan_monthly', skipTrial: true, id: 'sub_1'));
         $this->service->changePlan(new ChangePlanRequest(subscriptionId: 'sub_1', newPlanId: 'plan_pro', immediate: false));
 
         $updated = $this->service->getSubscription('sub_1');
@@ -194,7 +194,7 @@ class SubscriptionServiceTest extends TestCase
     public function test_change_plan_immediate_with_proration(): void
     {
         // Subscribe to monthly plan (100k) on 2026-01-01, period ends 2026-02-01 (31 days)
-        $this->service->subscribe(new SubscribeRequest(id: 'sub_1', userId: 'user_1', planId: 'plan_monthly', skipTrial: true));
+        $this->service->subscribe(new SubscribeRequest(userId: 'user_1', planId: 'plan_monthly', skipTrial: true, id: 'sub_1'));
 
         // Advance 15.5 days (approx halfway)
         $this->clock->set(new DateTimeImmutable('2026-01-16 12:00:00'));
@@ -217,7 +217,7 @@ class SubscriptionServiceTest extends TestCase
 
     public function test_cancel_at_period_end_and_undo(): void
     {
-        $this->service->subscribe(new SubscribeRequest(id: 'sub_1', userId: 'user_1', planId: 'plan_pro'));
+        $this->service->subscribe(new SubscribeRequest(userId: 'user_1', planId: 'plan_pro', id: 'sub_1'));
         $this->service->cancel(new CancelSubscriptionRequest(subscriptionId: 'sub_1', atPeriodEnd: true));
 
         $sub = $this->service->getSubscription('sub_1');
@@ -231,7 +231,7 @@ class SubscriptionServiceTest extends TestCase
 
     public function test_cancel_immediate_voids_outstanding_invoices(): void
     {
-        $this->service->subscribe(new SubscribeRequest(id: 'sub_1', userId: 'user_1', planId: 'plan_pro'));
+        $this->service->subscribe(new SubscribeRequest(userId: 'user_1', planId: 'plan_pro', id: 'sub_1'));
         $invoice = $this->service->getInvoices('sub_1')[0];
         $this->assertTrue($invoice->isOutstanding());
 
@@ -245,7 +245,7 @@ class SubscriptionServiceTest extends TestCase
 
     public function test_pause_and_resume(): void
     {
-        $this->service->subscribe(new SubscribeRequest(id: 'sub_1', userId: 'user_1', planId: 'plan_pro'));
+        $this->service->subscribe(new SubscribeRequest(userId: 'user_1', planId: 'plan_pro', id: 'sub_1'));
         $this->service->pause('sub_1');
 
         $sub = $this->service->getSubscription('sub_1');
@@ -262,7 +262,7 @@ class SubscriptionServiceTest extends TestCase
     public function test_process_renewals(): void
     {
         // 1. Subscribe user_1 (period ends Feb 1, invoice due Jan 4)
-        $this->service->subscribe(new SubscribeRequest(id: 'sub_1', userId: 'user_1', planId: 'plan_pro'));
+        $this->service->subscribe(new SubscribeRequest(userId: 'user_1', planId: 'plan_pro', id: 'sub_1'));
         $inv1 = $this->service->getInvoices('sub_1')[0];
 
         // Fast forward to Jan 5 (invoice is now overdue, graceDays = 3)
@@ -293,7 +293,7 @@ class SubscriptionServiceTest extends TestCase
 
     public function test_process_renewals_expires_when_cancel_at_period_end(): void
     {
-        $this->service->subscribe(new SubscribeRequest(id: 'sub_1', userId: 'user_1', planId: 'plan_pro'));
+        $this->service->subscribe(new SubscribeRequest(userId: 'user_1', planId: 'plan_pro', id: 'sub_1'));
         $this->service->cancel(new CancelSubscriptionRequest(subscriptionId: 'sub_1', atPeriodEnd: true));
 
         // Fast forward past currentPeriodEnd
@@ -322,7 +322,7 @@ class SubscriptionServiceTest extends TestCase
             }
         );
 
-        $sub = $service->subscribe(new SubscribeRequest(id: 'sub_tx', userId: 'user_1', planId: 'plan_monthly'));
+        $sub = $service->subscribe(new SubscribeRequest(userId: 'user_1', planId: 'plan_monthly', id: 'sub_tx'));
 
         $this->assertTrue($transactionManagerCalled);
         $this->assertSame('sub_tx', $sub->id);

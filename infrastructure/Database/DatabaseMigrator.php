@@ -27,14 +27,16 @@ class DatabaseMigrator
 
         // Detect before exec: a fresh install has no subscriptions table yet.
         if (! $this->tableExists('subscriptions')) {
-            $sql = file_get_contents(__DIR__.'/../../database/schema.sql');
+            $driver = (string) $this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+            $schemaFile = $driver === 'sqlite' ? 'schema.sqlite.sql' : 'schema.sql';
+            $sql = file_get_contents(__DIR__.'/../../database/'.$schemaFile);
             if ($sql === false) {
-                throw new RuntimeException('Unable to load subscription-engine schema.sql file.');
+                throw new RuntimeException('Unable to load subscription-engine '.$schemaFile.' file.');
             }
 
             $this->pdo->exec($sql);
 
-            // Fresh install: schema.sql already reflects the latest schema, so
+            // Fresh install: schema already reflects the latest schema, so
             // mark every migration as a baseline to avoid executing them again.
             $runner->markAllAsMigrated();
 

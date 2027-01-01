@@ -9,7 +9,6 @@ use Ttpryg\SubscriptionEngine\Domain\Enum\BillingInterval;
 final class CreatePlanRequest
 {
     public function __construct(
-        public readonly string $id,
         public readonly string $name,
         public readonly float $price,
         public readonly BillingInterval $interval,
@@ -17,6 +16,7 @@ final class CreatePlanRequest
         public readonly string $currency = 'IDR',
         public readonly int $trialDays = 0,
         public readonly ?string $description = null,
-        public readonly ?string $storeId = null
+        public readonly ?string $storeId = null,
+        public readonly ?string $id = null
     ) {}
 }

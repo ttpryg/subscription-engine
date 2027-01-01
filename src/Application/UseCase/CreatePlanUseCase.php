@@ -10,6 +10,7 @@ use Ttpryg\SubscriptionEngine\Application\DTO\CreatePlanRequest;
 use Ttpryg\SubscriptionEngine\Domain\Entity\Plan;
 use Ttpryg\SubscriptionEngine\Domain\Event\PlanCreatedEvent;
 use Ttpryg\SubscriptionEngine\Domain\Repository\PlanRepositoryInterface;
+use Ttpryg\SubscriptionEngine\Domain\ValueObject\Ulid;
 
 final class CreatePlanUseCase
 {
@@ -27,15 +28,16 @@ final class CreatePlanUseCase
     {
         $operation = fn (): Plan => $this->doExecute($request);
 
-        return $this->transactionManager instanceof \Closure
+        return $this->transactionManager instanceof Closure
             ? ($this->transactionManager)($operation)
             : $operation();
     }
 
     private function doExecute(CreatePlanRequest $request): Plan
     {
+        $planId = $request->id ?? Ulid::generate(Plan::DEFAULT_ID_PREFIX);
         $plan = new Plan(
-            id: $request->id,
+            id: $planId,
             name: $request->name,
             price: $request->price,
             interval: $request->interval,
