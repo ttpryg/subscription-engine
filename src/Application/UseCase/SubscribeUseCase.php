@@ -38,7 +38,7 @@ final class SubscribeUseCase
     {
         $operation = fn (): Subscription => $this->doExecute($request);
 
-        return $this->transactionManager instanceof \Closure
+        return $this->transactionManager instanceof Closure
             ? ($this->transactionManager)($operation)
             : $operation();
     }

@@ -28,7 +28,7 @@ final class CreatePlanUseCase
     {
         $operation = fn (): Plan => $this->doExecute($request);
 
-        return $this->transactionManager instanceof \Closure
+        return $this->transactionManager instanceof Closure
             ? ($this->transactionManager)($operation)
             : $operation();
     }

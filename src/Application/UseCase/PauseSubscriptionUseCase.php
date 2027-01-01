@@ -29,7 +29,7 @@ final class PauseSubscriptionUseCase
     {
         $operation = fn (): Subscription => $this->doExecute($subscriptionId);
 
-        return $this->transactionManager instanceof \Closure
+        return $this->transactionManager instanceof Closure
             ? ($this->transactionManager)($operation)
             : $operation();
     }

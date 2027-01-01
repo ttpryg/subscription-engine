@@ -42,7 +42,7 @@ final class ProcessRenewalsUseCase
      */
     public function execute(): array
     {
-        if ($this->transactionManager instanceof \Closure) {
+        if ($this->transactionManager instanceof Closure) {
             /** @var array{past_due: int, renewed: int, expired: int} */
             return ($this->transactionManager)(fn (): array => $this->doExecute());
         }

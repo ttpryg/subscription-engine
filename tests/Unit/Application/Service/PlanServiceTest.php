@@ -26,10 +26,10 @@ class PlanServiceTest extends TestCase
     public function test_create_and_get_plan(): void
     {
         $plan = $this->service->createPlan(new CreatePlanRequest(
-            id: 'plan_silver',
             name: 'Silver Plan',
             price: 75000.0,
-            interval: BillingInterval::MONTH
+            interval: BillingInterval::MONTH,
+            id: 'plan_silver'
         ));
 
         $this->assertSame('plan_silver', $plan->id);
@@ -45,8 +45,8 @@ class PlanServiceTest extends TestCase
 
     public function test_list_active_plans(): void
     {
-        $this->service->createPlan(new CreatePlanRequest(id: 'p1', name: 'Plan 1', price: 50000.0, interval: BillingInterval::MONTH));
-        $this->service->createPlan(new CreatePlanRequest(id: 'p2', name: 'Plan 2', price: 100000.0, interval: BillingInterval::MONTH));
+        $this->service->createPlan(new CreatePlanRequest(name: 'Plan 1', price: 50000.0, interval: BillingInterval::MONTH, id: 'p1'));
+        $this->service->createPlan(new CreatePlanRequest(name: 'Plan 2', price: 100000.0, interval: BillingInterval::MONTH, id: 'p2'));
 
         $active = $this->service->listActivePlans();
         $this->assertCount(2, $active);
@@ -59,7 +59,7 @@ class PlanServiceTest extends TestCase
 
     public function test_change_price(): void
     {
-        $this->service->createPlan(new CreatePlanRequest(id: 'p1', name: 'Plan 1', price: 50000.0, interval: BillingInterval::MONTH));
+        $this->service->createPlan(new CreatePlanRequest(name: 'Plan 1', price: 50000.0, interval: BillingInterval::MONTH, id: 'p1'));
         $updated = $this->service->changePrice('p1', 65000.0);
 
         $this->assertSame(65000.0, $updated->price);
@@ -68,7 +68,7 @@ class PlanServiceTest extends TestCase
 
     public function test_activate_and_deactivate_plan(): void
     {
-        $this->service->createPlan(new CreatePlanRequest(id: 'p1', name: 'Plan 1', price: 50000.0, interval: BillingInterval::MONTH));
+        $this->service->createPlan(new CreatePlanRequest(name: 'Plan 1', price: 50000.0, interval: BillingInterval::MONTH, id: 'p1'));
         $this->service->deactivatePlan('p1');
         $this->assertFalse($this->service->getPlan('p1')->isActive);
 

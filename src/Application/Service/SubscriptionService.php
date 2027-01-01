@@ -84,7 +84,7 @@ class SubscriptionService
             : Closure::fromCallable(fn (): string => Ulid::generate('inv_'));
         $this->transactionManager = $transactionManager !== null
             ? Closure::fromCallable($transactionManager)
-            : ($pdo instanceof \PDO
+            : ($pdo instanceof PDO
                 ? Closure::fromCallable(fn (callable $operation): mixed => $this->runInTransaction($pdo, $operation))
                 : null);
         $this->invoiceService = new InvoiceService(
