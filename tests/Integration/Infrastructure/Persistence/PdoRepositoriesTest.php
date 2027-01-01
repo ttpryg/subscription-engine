@@ -43,7 +43,9 @@ class PdoRepositoriesTest extends TestCase
 
     private function runSchema(): void
     {
-        $schema = file_get_contents(__DIR__.'/../../../../database/schema.sql');
+        $driver = (string) $this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+        $schemaFile = $driver === 'sqlite' ? 'schema.sqlite.sql' : 'schema.sql';
+        $schema = file_get_contents(__DIR__.'/../../../../database/'.$schemaFile);
         $this->assertIsString($schema);
 
         foreach (explode(';', $schema) as $statement) {
